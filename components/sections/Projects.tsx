@@ -1,14 +1,9 @@
-"use client";
-
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { projects } from "@/data/projects";
 import type { Project } from "@/lib/types";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import BrowserFrame from "@/components/ui/BrowserFrame";
-
-const ease = [0.25, 0.46, 0.45, 0.94] as const;
+import ProjectsStage from "@/components/ui/ProjectsStage";
+import { ArrowUpRightIcon, GithubIcon } from "@/components/ui/Icons";
 
 function ExternalLink({ href, children, icon = true }: { href: string; children: string; icon?: boolean }) {
   return (
@@ -19,7 +14,7 @@ function ExternalLink({ href, children, icon = true }: { href: string; children:
       className="inline-flex items-center gap-2 rounded-full bg-text-primary px-4 py-2.5 text-xs font-semibold text-surface transition-colors hover:bg-accent hover:text-text-primary"
     >
       {children}
-      {icon && <FiArrowUpRight aria-hidden="true" />}
+      {icon && <ArrowUpRightIcon />}
     </a>
   );
 }
@@ -41,7 +36,7 @@ function ProjectLinks({ project }: { project: Project }) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full border border-border-bright bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary transition-colors hover:border-accent hover:text-accent"
         >
-          <FiGithub aria-hidden="true" /> Source
+          <GithubIcon /> Source
         </a>
       )}
     </div>
@@ -56,7 +51,7 @@ function frameLabel(project: Project) {
   return "Web product · live preview";
 }
 
-function ProjectContent({ project }: { project: Project }) {
+function ProjectContent({ project, priority = false }: { project: Project; priority?: boolean }) {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-8rem)] w-full max-w-[1440px] flex-col justify-center">
       <div className="grid items-center gap-9 lg:grid-cols-[minmax(320px,0.72fr)_minmax(0,1.08fr)] lg:gap-16 lg:[&>div:first-child]:order-2">
@@ -67,6 +62,7 @@ function ProjectContent({ project }: { project: Project }) {
             accent={project.accentColor}
             alt={`${project.title} interface screenshot`}
             label={frameLabel(project)}
+            priority={priority}
           />
           {project.chromeStoreId && (
             <div className="mt-3 rounded-xl border border-border bg-surface px-4 py-3 lg:absolute lg:inset-x-0 lg:top-full">
@@ -111,89 +107,19 @@ function ProjectContent({ project }: { project: Project }) {
   );
 }
 
-const count = projects.length;
+const projectIds = projects.map((project) => project.id);
+const projectStoreIds = projects.map((project) => project.chromeStoreId);
 
 export default function Projects() {
-  const wrapRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
-  const [stageEnabled, setStageEnabled] = useState(false);
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    const stage = wrap?.closest<HTMLElement>(".story-stage");
-    const track = wrap?.closest<HTMLElement>(".story-track");
-    if (!wrap || !stage || !track) return;
-
-    const measure = () => {
-      const left = wrap.getBoundingClientRect().left - track.getBoundingClientRect().left;
-      wrap.style.setProperty("--stage-left", `${left}px`);
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(wrap);
-    observer.observe(track);
-    measure();
-
-    let frame = 0;
-    const tick = () => {
-      if (stage.dataset.stageEnabled === "true") {
-        const offset = parseFloat(stage.style.getPropertyValue("--story-offset")) || 0;
-        const left = parseFloat(wrap.style.getPropertyValue("--stage-left")) || 0;
-        const next = Math.min(count - 1, Math.max(0, Math.round((offset - left) / window.innerWidth)));
-        setActive((current) => current === next ? current : next);
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    const syncEnabled = () => {
-      const enabled = stage.dataset.stageEnabled === "true";
-      setStageEnabled(enabled);
-      cancelAnimationFrame(frame);
-      if (enabled) frame = requestAnimationFrame(tick);
-    };
-    const stageObserver = new MutationObserver(syncEnabled);
-    stageObserver.observe(stage, { attributes: true, attributeFilter: ["data-stage-enabled"] });
-    syncEnabled();
-
-    return () => {
-      observer.disconnect();
-      stageObserver.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  const current = projects[active];
+  const items = projects.map((project) => (
+    <ProjectContent key={project.id} project={project} />
+  ));
 
   return (
-    <section
-      ref={wrapRef}
-      id="projects"
-      aria-label="Projects"
-      className="stage-wrap"
-      style={{ "--stage-count": count } as CSSProperties}
-    >
-      {stageEnabled ? (
-        <div className="stage-pinned px-5 sm:px-8 lg:px-16">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              className="w-full"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.35, ease }}
-            >
-              <ProjectContent project={current} />
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      ) : (
-        <div className="stage-stacked">
-          {projects.map((project) => (
-            <div key={project.id} className="story-panel px-5 py-16 sm:px-8 lg:px-16 lg:py-10">
-              <ProjectContent project={project} />
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
+    <ProjectsStage
+      ids={projectIds}
+      chromeStoreIds={projectStoreIds}
+      items={items}
+    />
   );
 }

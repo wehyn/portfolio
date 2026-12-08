@@ -1,47 +1,15 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { FiArrowUpRight, FiCheck, FiCopy, FiGithub, FiLinkedin } from "react-icons/fi";
 import { siteConfig } from "@/data/site";
 import Footer from "@/components/layout/Footer";
-
-const ease = [0.25, 0.46, 0.45, 0.94] as const;
-type CopyState = "idle" | "copied" | "failed";
+import CopyEmailButton from "@/components/ui/CopyEmailButton";
+import { ArrowUpRightIcon, GithubIcon, LinkedinIcon } from "@/components/ui/Icons";
 
 export default function Contact() {
-  const [copyState, setCopyState] = useState<CopyState>("idle");
-  const copyTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
-    };
-  }, []);
-
-  async function copyEmail() {
-    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
-
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(siteConfig.email);
-      setCopyState("copied");
-    } catch {
-      setCopyState("failed");
-    }
-
-    copyTimer.current = window.setTimeout(() => setCopyState("idle"), 2600);
-  }
-
   return (
-    <motion.section
+    <section
       id="contact"
       aria-labelledby="contact-heading"
+      data-reveal="fade"
       className="story-panel px-5 pb-8 pt-16 sm:px-8 lg:px-16 lg:py-10"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, ease }}
     >
       <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[1440px] flex-col">
         <div className="my-auto grid items-end gap-10 lg:grid-cols-[0.62fr_0.38fr] lg:gap-20">
@@ -67,25 +35,10 @@ export default function Contact() {
                 href={`mailto:${siteConfig.email}`}
                 className="inline-flex items-center gap-2 rounded-full bg-text-primary px-4 py-2.5 text-xs font-semibold text-surface transition-colors hover:bg-accent hover:text-text-primary"
               >
-                Email Wayne <FiArrowUpRight aria-hidden="true" />
+                Email Wayne <ArrowUpRightIcon />
               </a>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="inline-flex items-center gap-2 rounded-full border border-border-bright bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary transition-colors hover:border-accent hover:text-accent"
-              >
-                {copyState === "copied" ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
-                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Try again" : "Copy email"}
-              </button>
+              <CopyEmailButton email={siteConfig.email} />
             </div>
-
-            <p role="status" aria-live="polite" className="mt-3 min-h-4 font-mono text-[9px] uppercase tracking-[0.1em] text-text-muted">
-              {copyState === "copied"
-                ? "Email copied to clipboard."
-                : copyState === "failed"
-                  ? "Copy unavailable — select the address above."
-                  : ""}
-            </p>
 
             <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-5">
               <a
@@ -94,7 +47,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
-                <FiLinkedin aria-hidden="true" /> LinkedIn
+                <LinkedinIcon /> LinkedIn
               </a>
               <a
                 href={siteConfig.github}
@@ -102,7 +55,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
-                <FiGithub aria-hidden="true" /> GitHub
+                <GithubIcon /> GitHub
               </a>
             </div>
           </div>
@@ -110,6 +63,6 @@ export default function Contact() {
 
         <Footer />
       </div>
-    </motion.section>
+    </section>
   );
 }

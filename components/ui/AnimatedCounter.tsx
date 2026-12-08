@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 
 interface ExtensionStats {
   users: number;
@@ -9,27 +8,54 @@ interface ExtensionStats {
   ratingCount: number;
 }
 
+const FALLBACK_STATS: ExtensionStats = { users: 841, rating: 5.0, ratingCount: 8 };
+const statsCache = new Map<string, ExtensionStats>();
+const inFlight = new Map<string, Promise<ExtensionStats>>();
+
+function loadExtensionStats(storeId: string): Promise<ExtensionStats> {
+  const cached = statsCache.get(storeId);
+  if (cached) return Promise.resolve(cached);
+
+  const pending = inFlight.get(storeId);
+  if (pending) return pending;
+
+  const request = fetch(`/api/extension-stats?id=${encodeURIComponent(storeId)}`)
+    .then((response) => {
+      if (!response.ok) throw new Error("Unable to load extension stats");
+      return response.json() as Promise<ExtensionStats>;
+    })
+    .then((data) => {
+      statsCache.set(storeId, data);
+      return data;
+    })
+    .catch(() => FALLBACK_STATS)
+    .finally(() => {
+      inFlight.delete(storeId);
+    });
+
+  inFlight.set(storeId, request);
+  return request;
+}
+
+export function prefetchExtensionStats(storeId: string) {
+  if (statsCache.has(storeId) || inFlight.has(storeId)) return;
+  void loadExtensionStats(storeId);
+}
+
 export default function AnimatedCounter({ storeId }: { storeId: string }) {
-  const [stats, setStats] = useState<ExtensionStats | null>(null);
-  const hasAnimated = useRef(false);
-  const count = useMotionValue(0);
-  const prefersReducedMotion = useReducedMotion();
-  const display = useTransform(count, (value) => Math.round(value).toLocaleString());
+  const [loaded, setLoaded] = useState<{ storeId: string; data: ExtensionStats } | null>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+
+  const stats =
+    statsCache.get(storeId) ?? (loaded?.storeId === storeId ? loaded.data : null);
 
   useEffect(() => {
-    let cancelled = false;
+    if (statsCache.has(storeId)) return;
 
-    fetch(`/api/extension-stats?id=${storeId}`)
-      .then((response) => {
-        if (!response.ok) throw new Error("Unable to load extension stats");
-        return response.json();
-      })
-      .then((data: ExtensionStats) => {
-        if (!cancelled) setStats(data);
-      })
-      .catch(() => {
-        if (!cancelled) setStats({ users: 841, rating: 5.0, ratingCount: 8 });
-      });
+    let cancelled = false;
+    loadExtensionStats(storeId).then((data) => {
+      if (!cancelled) setLoaded({ storeId, data });
+    });
 
     return () => {
       cancelled = true;
@@ -37,23 +63,33 @@ export default function AnimatedCounter({ storeId }: { storeId: string }) {
   }, [storeId]);
 
   useEffect(() => {
-    if (!stats || hasAnimated.current) return;
+    const el = countRef.current;
+    if (!stats || !el) return;
 
-    hasAnimated.current = true;
-    count.set(prefersReducedMotion ? stats.users : 0);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      el.textContent = stats.users.toLocaleString();
+      return;
+    }
 
-    if (prefersReducedMotion) return;
+    const duration = 900;
+    const start = performance.now();
+    let frameId = 0;
 
-    const controls = animate(count, stats.users, {
-      duration: 1.1,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    });
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      // Smooth cubic ease-out matching the site's deceleration curve
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(eased * stats.users).toLocaleString();
 
-    return () => {
-      controls.stop();
-      hasAnimated.current = false;
+      if (progress < 1) {
+        frameId = window.requestAnimationFrame(step);
+      }
     };
-  }, [count, prefersReducedMotion, stats]);
+
+    frameId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frameId);
+  }, [stats]);
 
   if (!stats) {
     return (
@@ -68,7 +104,9 @@ export default function AnimatedCounter({ storeId }: { storeId: string }) {
     <div className="flex flex-wrap items-center gap-2">
       <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
       <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">
-        <motion.span className="font-medium text-text-primary">{display}</motion.span>
+        <span ref={countRef} className="font-medium text-text-primary">
+          {stats.users.toLocaleString()}
+        </span>
         {" installed users · "}
         {stats.rating.toFixed(1)}
         {" ★ · "}
