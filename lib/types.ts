@@ -16,6 +16,12 @@ export interface Project {
   status?: "live" | "wip" | "archived";
   chromeStoreId?: string;
   award?: string;
+  /** Short category shown under the title in the Work index, e.g. "Web platform". */
+  kind: string;
+  /** Optional short note shown after the kind in the Work index, e.g. "Hackathon champion". */
+  highlight?: string;
+  /** Label in the browser-frame header. */
+  previewLabel: string;
 }
 
 export interface SkillCategory {

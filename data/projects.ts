@@ -3,6 +3,9 @@ import type { Project } from "@/lib/types";
 export const projects: Project[] = [
   {
     id: "ayudapay",
+    kind: "Web platform",
+    highlight: "Hackathon champion",
+    previewLabel: "Web product · live preview",
     title: "AyudaPay",
     description:
       "A platform helping Filipinos discover and apply to government programs, scholarships, and LGU benefits they qualify for. AI matching, an eligibility chatbot, and Stellar-based disbursements bring discovery, guidance, and payouts into one flow.",
@@ -18,6 +21,8 @@ export const projects: Project[] = [
   },
   {
     id: "quiz-fetch",
+    kind: "Browser extension",
+    previewLabel: "Chrome extension · Canvas LMS",
     title: "Quiz Fetch",
     liveUrlLabel: "Chrome",
     description:
@@ -36,6 +41,8 @@ export const projects: Project[] = [
   },
   {
     id: "porto",
+    kind: "macOS app",
+    previewLabel: "macOS menu-bar app",
     title: "Porto",
     description:
       "A macOS menu-bar utility for inspecting network listeners and active connections on This Mac or a selected Linux host over SSH. Listeners come first, and eligible processes can be stopped with validated identity checks and a separate confirmed Force Kill.",
@@ -50,6 +57,8 @@ export const projects: Project[] = [
   },
   {
     id: "nimbus",
+    kind: "Self-hosted",
+    previewLabel: "Self-hosted dashboard",
     title: "Nimbus",
     description:
       "A local-first launcher and observability dashboard for self-hosted services. Service links, health status, recent activity, and host metrics sit on one calm, kiosk-friendly home screen, backed by SQLite with optional Docker discovery.",
@@ -62,6 +71,8 @@ export const projects: Project[] = [
   },
   {
     id: "startup-language",
+    kind: "Compiler playground",
+    previewLabel: "Browser playground · .startup DSL",
     title: "Startup Language",
     description:
       "An interactive browser-based compiler playground for the .startup DSL, visualizing tokenization, parsing, AST construction, semantic analysis, IR generation, and execution. A live editor, error recovery, and runtime inspector make the pipeline inspectable.",

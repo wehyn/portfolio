@@ -103,7 +103,7 @@ export default function AnimatedCounter({ storeId }: { storeId: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-      <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">
+      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">
         <span ref={countRef} className="font-medium text-text-primary">
           {stats.users.toLocaleString()}
         </span>

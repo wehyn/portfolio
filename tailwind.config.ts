@@ -18,7 +18,7 @@ const config: Config = {
         success: "#2d936c",
         "text-primary": "#171717",
         "text-secondary": "#666666",
-        "text-muted": "#999999",
+        "text-muted": "#6b6b6b",
       },
       fontFamily: {
         sans: [

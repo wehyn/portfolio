@@ -42,6 +42,7 @@ export const skills: SkillCategory[] = [
       { name: "Linux" },
       { name: "Figma" },
       { name: "Kotlin" },
+      { name: "Swift" },
       { name: "REST API" },
       { name: "Postman" },
     ],
