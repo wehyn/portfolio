@@ -1,12 +1,22 @@
+import Image from "next/image";
+
 interface BrowserFrameProps {
   src: string;
   alt: string;
   label: string;
   images?: string[];
   accent?: string;
+  priority?: boolean;
 }
 
-export default function BrowserFrame({ src, alt, label, images, accent }: BrowserFrameProps) {
+export default function BrowserFrame({
+  src,
+  alt,
+  label,
+  images,
+  accent,
+  priority = false,
+}: BrowserFrameProps) {
   return (
     <div className="surface-card overflow-hidden rounded-[1.5rem] p-2.5 sm:p-3">
       <div className="flex items-center gap-3 border-b border-border px-2 pb-2.5 pt-1 sm:px-2.5">
@@ -29,24 +39,29 @@ export default function BrowserFrame({ src, alt, label, images, accent }: Browse
             style={{ background: `linear-gradient(135deg, ${accent}33, ${accent}0d 60%, transparent)` }}
           >
             {images.map((image, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 key={image}
                 src={image}
                 alt={`${alt} ${i + 1}`}
-                className="max-h-full w-auto rounded-xl shadow-[0_18px_40px_rgb(23_23_23/0.25)]"
+                width={351}
+                height={614}
+                sizes="(max-width: 1024px) 40vw, 22vw"
+                quality={82}
+                priority={priority}
+                className="h-full max-h-full w-auto rounded-xl object-contain shadow-[0_18px_40px_rgb(23_23_23/0.25)]"
               />
             ))}
           </div>
         ) : src ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={src}
-              alt={alt}
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-            />
-          </>
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes="(max-width: 1024px) 92vw, 52vw"
+            quality={80}
+            priority={priority}
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+          />
         ) : (
           <div className="flex h-full items-center justify-center font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">
             Preview coming soon

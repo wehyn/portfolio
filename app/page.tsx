@@ -1,4 +1,5 @@
 import NavBar from "@/components/ui/NavBar";
+import RevealObserver from "@/components/ui/RevealObserver";
 import HorizontalStory from "@/components/layout/HorizontalStory";
 import Hero from "@/components/sections/Hero";
 import Projects from "@/components/sections/Projects";
@@ -10,6 +11,7 @@ export default function Home() {
   return (
     <>
       <NavBar />
+      <RevealObserver />
       <main id="main-content">
         <HorizontalStory>
           <Hero />

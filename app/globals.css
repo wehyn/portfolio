@@ -6,6 +6,7 @@
   --background: #f5f5f5;
   --accent: #ff8c17;
   --text-primary: #171717;
+  --ease-out-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 *,
@@ -91,6 +92,109 @@ button {
   background: var(--accent);
 }
 
+/* GPU-composited entrance keyframes — run immediately at first paint without waiting for JS hydration */
+@keyframes nav-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-bio-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes project-stage-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-nav-enter {
+  animation: nav-enter 0.6s var(--ease-out-smooth) 0.15s both;
+}
+
+.animate-hero-fade-up {
+  animation: hero-fade-up 0.75s var(--ease-out-smooth) both;
+}
+
+.animate-hero-bio-up {
+  animation: hero-bio-up 0.65s var(--ease-out-smooth) 0.28s both;
+}
+
+.animate-hero-scale-in {
+  animation: hero-scale-in 0.8s var(--ease-out-smooth) 0.22s both;
+}
+
+.animate-project-enter {
+  animation: project-stage-enter 0.24s var(--ease-out-smooth) both;
+}
+
+/* Progressive scroll reveals — visible by default without JS */
+html[data-reveal-ready="true"] [data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out-smooth) var(--reveal-delay, 0ms);
+}
+
+html[data-reveal-ready="true"] [data-reveal="slide-x"] {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+  transition:
+    opacity 0.5s var(--ease-out-smooth) var(--reveal-delay, 0ms),
+    transform 0.5s var(--ease-out-smooth) var(--reveal-delay, 0ms);
+}
+
+html[data-reveal-ready="true"] [data-reveal="slide-y"] {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity 0.42s var(--ease-out-smooth) var(--reveal-delay, 0ms),
+    transform 0.42s var(--ease-out-smooth) var(--reveal-delay, 0ms);
+}
+
+html[data-reveal-ready="true"] [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 /* The default is a normal document flow. The client stage opts into the
    measured horizontal presentation only after it has initialized safely. */
 .story-stage {
@@ -111,6 +215,7 @@ button {
 
 .story-panel {
   width: 100%;
+  contain: layout style;
 }
 
 .story-stage[data-stage-enabled="true"] {
@@ -158,15 +263,15 @@ button {
     width: 100vw;
     min-height: var(--story-vh, 100dvh);
     will-change: transform;
-    transform: translate3d(
-      clamp(0px, calc(var(--story-offset, 0px) - var(--stage-left, 0px)), calc((var(--stage-count) - 1) * 100vw)),
-      0,
-      0
-    );
   }
 }
 
 @media (max-width: 1023px) {
+  .story-panel:not(#hero) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+
   .story-stage[data-stage-enabled="true"] {
     height: auto;
     min-height: 100vh;
@@ -203,6 +308,11 @@ button {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  html[data-reveal-ready="true"] [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .story-stage[data-stage-enabled="true"] {

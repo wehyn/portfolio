@@ -1,14 +1,10 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { FiArrowUpRight } from "react-icons/fi";
+import type { CSSProperties } from "react";
 import { certifications } from "@/data/certifications";
-
-const ease = [0.25, 0.46, 0.45, 0.94] as const;
+import { ArrowUpRightIcon } from "@/components/ui/Icons";
 
 export default function Certifications() {
   return (
-    <motion.section
+    <section
       id="certifications"
       aria-labelledby="certifications-heading"
       className="story-panel px-5 py-16 sm:px-8 lg:px-16 lg:py-10"
@@ -25,15 +21,13 @@ export default function Certifications() {
 
         <div className="surface-card divide-y divide-border overflow-hidden rounded-[1.75rem] sm:ml-8 lg:ml-0 lg:translate-y-4">
           {certifications.map((certification, index) => (
-            <motion.a
+            <a
               key={certification.id}
               href={certification.credentialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.42, delay: index * 0.035, ease }}
+              data-reveal="slide-y"
+              style={{ "--reveal-delay": `${index * 35}ms` } as CSSProperties}
               className="group grid gap-3 px-5 py-5 transition-colors hover:bg-background sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-5 sm:px-7 sm:py-5"
               aria-label={certification.name}
             >
@@ -51,14 +45,11 @@ export default function Certifications() {
                 <p>{certification.issued}</p>
                 {certification.expires && <p className="mt-1">→ {certification.expires}</p>}
               </div>
-              <FiArrowUpRight
-                aria-hidden="true"
-                className="hidden text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent sm:block"
-              />
-            </motion.a>
+              <ArrowUpRightIcon className="hidden text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent sm:block" />
+            </a>
           ))}
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
