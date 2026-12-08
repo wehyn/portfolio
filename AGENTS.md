@@ -12,23 +12,28 @@ npx tsc --noEmit   # Type check only
 
 ## Architecture
 
-Single-page Next.js 14 App Router portfolio. No routing beyond `/` — all sections are anchor-linked on one page.
+Single-page Next.js 14 App Router portfolio. No routing beyond `/`. On desktop (≥1024px, motion allowed) `HorizontalStory` turns vertical scroll into a sideways story of full-screen panels; on smaller screens and with reduced motion the panels stack vertically.
 
 **Data layer** (`data/`) is the only place to edit content:
-- `data/site.ts` — name, bio, email, GitHub, LinkedIn, cycling subtitles
-- `data/projects.ts` — add/edit projects here; `featured: true` renders full-width at top
+- `data/site.ts` — name, bio, email, GitHub, LinkedIn
+- `data/projects.ts` — projects in display order; `kind`, `highlight` and `previewLabel` feed the Work index and browser frame
 - `data/skills.ts` — skill categories rendered in order
+- `data/certifications.ts` — certificates rendered in order
 
-**Font stack**: Fraunces (`--font-fraunces`, `font-display`) for headings/display, DM Sans (`--font-dm-sans`, `font-sans`) for body, IBM Plex Mono (`--font-mono`, `font-mono`) for labels and tags.
+**Sections**: Hero → Work (`components/work/WorkIndex`) → Skills → Certifications → Contact.
 
-**Color tokens** (defined in `tailwind.config.ts`): `background`, `surface`, `surface-elevated`, `border`, `border-bright`, `accent` (#b89a6e warm caramel), `text-primary`, `text-secondary`, `text-muted`. Always use these tokens — no raw hex in components.
+**Work index**: a hairline list of project names. With a mouse on desktop, a `BrowserFrame` preview follows the pointer and wipes between screenshots. Clicking opens `ProjectDetail`, a full-screen overlay (portal) where the preview flies into place; `←`/`→` step projects and `Esc` closes. On touch and small screens rows show thumbnails and open the detail as a bottom sheet. The overlay locks page scroll (`portfolio:lock` pauses Lenis).
 
-**Background gradient** lives on `body` in `globals.css` with `background-attachment: fixed` — two radial ellipses (warm amber top-right, cool shadow bottom-left).
+**Font stack**: DM Sans (`--font-dm-sans`, `font-sans` / `font-display`) for headings and body, IBM Plex Mono (`--font-mono`, `font-mono`) for labels and tags. Labels are at least 11px.
 
-**Animation pattern**: Framer Motion `whileInView` with `viewport={{ once: true }}` on all sections. Hero animates on mount. Ease curve throughout: `[0.25, 0.46, 0.45, 0.94]`.
+**Color tokens** (`tailwind.config.ts`): `background`, `surface`, `surface-elevated`, `border`, `border-bright`, `accent` (#ff8c17), `accent-dim`, `success`, `text-primary`, `text-secondary`, `text-muted` (#6b6b6b). Use these tokens — no raw hex in components.
 
-**`ProjectCard`** accepts `featured` prop (full-width horizontal layout) and renders a gradient preview using `project.accentColor`. No image = gradient placeholder only.
+**Atmosphere** (`app/globals.css`): fine grain over the page (`body::after`), warm glows behind Hero and Contact (`.glow-hero`, `.glow-contact`).
 
-**NavBar** uses `IntersectionObserver` on section IDs for scroll-spy active state. Always transparent — no background on scroll.
+**"Let's talk"** (`LetsTalkButton`): liquid-glass pill with SVG refraction (Chromium; frosted fallback elsewhere, solid with reduced transparency), pointer light, sheen and a squash on press.
 
-**`ScrollProgress`** bar at top uses `useScroll` + `useSpring` from Framer Motion.
+**Pointer effects** (`InteractionEffects`, one listener and one rAF loop that stops when idle; mouse/trackpad on desktop only, off with reduced motion): trailing orange light, magnetic pull on `[data-magnetic]` (`="strong"` for Let's talk), tilt on `[data-tilt]` (hero portrait), row light on `.row-light`. It also handles `[data-fill]` (primary button fills from the entry point) and `[data-press]` (squash on press) for all pointers.
+
+**Parallax**: elements marked `[data-parallax]` drift slightly with the sideways scroll (set in `HorizontalStory`).
+
+**Animation**: CSS keyframes and transitions for entrances and reveals (`data-reveal` + `RevealObserver`), ease `cubic-bezier(0.25, 0.46, 0.45, 0.94)`. Every effect respects `prefers-reduced-motion`.

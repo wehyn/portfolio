@@ -10,10 +10,10 @@ export default function Certifications() {
       className="story-panel px-5 py-16 sm:px-8 lg:px-16 lg:py-10"
     >
       <div className="mx-auto grid min-h-[calc(100dvh-8rem)] max-w-[1440px] items-center gap-16 lg:grid-cols-[0.42fr_0.58fr] lg:gap-20">
-        <div>
+        <div data-parallax>
           <h2
             id="certifications-heading"
-            className="max-w-[10ch] font-display text-[clamp(3rem,5.5vw,6rem)] font-semibold leading-[0.9] tracking-[-0.065em] text-text-primary"
+            className="max-w-[10ch] font-display text-[clamp(3rem,5.6vw,5.5rem)] font-semibold leading-[0.9] tracking-[-0.065em] text-text-primary"
           >
             Certificates.
           </h2>
@@ -28,7 +28,7 @@ export default function Certifications() {
               rel="noopener noreferrer"
               data-reveal="slide-y"
               style={{ "--reveal-delay": `${index * 35}ms` } as CSSProperties}
-              className="group grid gap-3 px-5 py-5 transition-colors hover:bg-background sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-5 sm:px-7 sm:py-5"
+              className="row-light group grid gap-3 px-5 py-5 transition-colors hover:bg-background sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-5 sm:px-7 sm:py-5"
               aria-label={certification.name}
             >
               <div>

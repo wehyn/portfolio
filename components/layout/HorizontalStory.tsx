@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const DESKTOP_BREAKPOINT = 1024;
 const EPSILON = 0.05;
+/** Headings move this much faster than the sideways scroll, so they read as a layer in front. */
+const PARALLAX = 0.12;
 
 interface HorizontalStoryProps {
   children: ReactNode;
@@ -14,9 +16,12 @@ interface StoryMetrics {
   viewportWidth: number;
   maxTranslate: number;
   rootTop: number;
-  stageLeft: number;
-  stageCount: number;
-  maxStagePin: number;
+}
+
+interface ParallaxItem {
+  el: HTMLElement;
+  panelLeft: number;
+  lastX: number;
 }
 
 interface StoryNavigationDetail {
@@ -44,9 +49,6 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
       viewportWidth: window.innerWidth || 1,
       maxTranslate: 0,
       rootTop: 0,
-      stageLeft: 0,
-      stageCount: 0,
-      maxStagePin: 0,
     };
 
     let lenis: LenisWithInternalTime | null = null;
@@ -57,19 +59,20 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
     let initialHashTimeout: number | null = null;
     let initialHashHandled = false;
 
-    let stageWrap: HTMLElement | null = null;
-    let stagePinned: HTMLElement | null = null;
     let lastOffset = -1;
-    let lastPinnedX = -1;
-    let lastProjectIndex = -1;
+    let parallaxItems: ParallaxItem[] = [];
 
-    const resolveStageElements = () => {
-      if (!stageWrap || !stageWrap.isConnected) {
-        stageWrap = track.querySelector<HTMLElement>(".stage-wrap");
-      }
-      if (stageWrap && (!stagePinned || !stagePinned.isConnected)) {
-        stagePinned = stageWrap.querySelector<HTMLElement>(".stage-pinned");
-      }
+    const collectParallax = () => {
+      parallaxItems = Array.from(track.querySelectorAll<HTMLElement>("[data-parallax]")).map((el) => ({
+        el,
+        panelLeft: el.closest<HTMLElement>(".story-panel")?.offsetLeft ?? 0,
+        lastX: Number.NaN,
+      }));
+    };
+
+    const resetParallax = () => {
+      for (const item of parallaxItems) item.el.style.transform = "";
+      parallaxItems = [];
     };
 
     const updatePosition = (scrollY = window.scrollY, force = false) => {
@@ -85,31 +88,14 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
 
       track.style.transform = `translate3d(${-offset}px, 0, 0)`;
 
-      resolveStageElements();
-      if (stageWrap && metrics.stageCount > 0) {
-        const pinnedX = Math.min(
-          Math.max(offset - metrics.stageLeft, 0),
-          metrics.maxStagePin
-        );
-
-        if (stagePinned && (force || Math.abs(pinnedX - lastPinnedX) >= EPSILON)) {
-          lastPinnedX = pinnedX;
-          stagePinned.style.transform = `translate3d(${pinnedX}px, 0, 0)`;
-        }
-
-        const nextIndex = Math.min(
-          metrics.stageCount - 1,
-          Math.max(0, Math.round((offset - metrics.stageLeft) / metrics.viewportWidth))
-        );
-
-        if (nextIndex !== lastProjectIndex) {
-          lastProjectIndex = nextIndex;
-          root.dispatchEvent(
-            new CustomEvent("portfolio:project-index", {
-              detail: { index: nextIndex },
-            })
-          );
-        }
+      // Offset is zero when a panel is centred and grows as it moves away, so nothing peeks in at rest.
+      for (const item of parallaxItems) {
+        const panelX = item.panelLeft - offset;
+        if (Math.abs(panelX) > metrics.viewportWidth * 1.2) continue;
+        const x = Math.round(panelX * PARALLAX * 10) / 10;
+        if (!force && x === item.lastX) continue;
+        item.lastX = x;
+        item.el.style.transform = x === 0 ? "" : `translate3d(${x}px, 0, 0)`;
       }
     };
 
@@ -163,19 +149,10 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
       const maxTranslate = Math.max(0, track.scrollWidth - viewportWidth);
       const rootRect = root.getBoundingClientRect();
 
-      resolveStageElements();
-
-      const stageCount = stageWrap
-        ? Number(stageWrap.dataset.stageCount) || 0
-        : 0;
-      const stageLeft = stageWrap ? stageWrap.offsetLeft : 0;
-
       metrics.viewportWidth = viewportWidth;
       metrics.maxTranslate = maxTranslate;
       metrics.rootTop = rootRect.top + window.scrollY;
-      metrics.stageLeft = stageLeft;
-      metrics.stageCount = stageCount;
-      metrics.maxStagePin = Math.max(0, (stageCount - 1) * viewportWidth);
+      if (!reducedMotionQuery.matches) collectParallax();
 
       const vh = `${window.innerHeight}px`;
       if (root.style.getPropertyValue("--story-vh") !== vh) {
@@ -280,21 +257,13 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
       lenis?.destroy();
       lenis = null;
 
-      if (stagePinned) {
-        stagePinned.style.transform = "";
-      }
-      stagePinned = null;
+      resetParallax();
       lastOffset = -1;
-      lastPinnedX = -1;
-      lastProjectIndex = -1;
 
       root.style.height = "";
       root.style.removeProperty("--story-vh");
       track.style.transform = "";
       root.dataset.stageEnabled = "false";
-      root.dispatchEvent(
-        new CustomEvent("portfolio:stage-change", { detail: { enabled: false } })
-      );
       setStageEnabled(false);
     };
 
@@ -307,9 +276,6 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
       const token = ++enableToken;
       enabledRef.current = true;
       root.dataset.stageEnabled = "true";
-      root.dispatchEvent(
-        new CustomEvent("portfolio:stage-change", { detail: { enabled: true } })
-      );
       setStageEnabled(true);
       scheduleMeasure();
 
@@ -336,6 +302,13 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
         });
     };
 
+    // The project overlay locks the page; pause Lenis so wheel input doesn't scroll the story behind it.
+    const handleLock = (event: Event) => {
+      const locked = (event as CustomEvent<{ locked: boolean }>).detail?.locked;
+      if (locked) lenis?.stop();
+      else lenis?.start();
+    };
+
     const updateMode = () => {
       if (window.innerWidth >= DESKTOP_BREAKPOINT && !reducedMotionQuery.matches) {
         enableStage();
@@ -352,6 +325,7 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
     resizeObserver.observe(track);
 
     document.addEventListener("portfolio:navigate", handleStoryNavigation);
+    document.addEventListener("portfolio:lock", handleLock);
     window.addEventListener("scroll", handleNativeScroll, { passive: true });
     window.addEventListener("popstate", handleHistoryNavigation);
     window.addEventListener("resize", updateMode, { passive: true });
@@ -368,6 +342,7 @@ export default function HorizontalStory({ children }: HorizontalStoryProps) {
     return () => {
       resizeObserver.disconnect();
       document.removeEventListener("portfolio:navigate", handleStoryNavigation);
+      document.removeEventListener("portfolio:lock", handleLock);
       window.removeEventListener("scroll", handleNativeScroll);
       window.removeEventListener("popstate", handleHistoryNavigation);
       window.removeEventListener("resize", updateMode);

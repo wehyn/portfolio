@@ -9,14 +9,14 @@ export default function Contact() {
       id="contact"
       aria-labelledby="contact-heading"
       data-reveal="fade"
-      className="story-panel px-5 pb-8 pt-16 sm:px-8 lg:px-16 lg:py-10"
+      className="story-panel glow-contact relative isolate px-5 pb-8 pt-16 sm:px-8 lg:px-16 lg:py-10"
     >
       <div className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-[1440px] flex-col">
         <div className="my-auto grid items-end gap-10 lg:grid-cols-[0.62fr_0.38fr] lg:gap-20">
-          <div>
+          <div data-parallax>
             <h2
               id="contact-heading"
-              className="max-w-[10ch] font-display text-[clamp(3.5rem,7vw,8rem)] font-semibold leading-[0.88] tracking-[-0.07em] text-text-primary"
+              className="max-w-[10ch] font-display text-[clamp(3.5rem,7.5vw,7.5rem)] font-semibold leading-[0.88] tracking-[-0.07em] text-text-primary"
             >
               Have a problem worth solving?
             </h2>
@@ -33,7 +33,10 @@ export default function Contact() {
             <div className="mt-6 flex flex-wrap gap-2">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-2 rounded-full bg-text-primary px-4 py-2.5 text-xs font-semibold text-surface transition-colors hover:bg-accent hover:text-text-primary"
+                data-fill
+                data-press
+                data-magnetic
+                className="btn-fill inline-flex items-center gap-2 rounded-full bg-text-primary px-4 py-2.5 text-xs font-semibold text-surface"
               >
                 Email Wayne <ArrowUpRightIcon />
               </a>
@@ -45,17 +48,21 @@ export default function Contact() {
                 href={siteConfig.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent"
+                data-magnetic
+                data-press
+                className="btn-quiet inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary"
               >
-                <LinkedinIcon /> LinkedIn
+                <LinkedinIcon data-icon="grow" /> LinkedIn
               </a>
               <a
                 href={siteConfig.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary transition-colors hover:border-accent hover:text-accent"
+                data-magnetic
+                data-press
+                className="btn-quiet inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-text-secondary"
               >
-                <GithubIcon /> GitHub
+                <GithubIcon data-icon="grow" /> GitHub
               </a>
             </div>
           </div>
