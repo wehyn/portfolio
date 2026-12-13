@@ -1,6 +1,6 @@
 # Wayne Garcia — Portfolio
 
-> Single-page portfolio built with Next.js 14, DM Sans, and a light product-oriented visual system.
+> Next.js 14 portfolio with a scrolling homepage and an interactive Three.js studio at `/room`.
 
 ## Stack
 
@@ -28,7 +28,15 @@ npm run lint       # ESLint (Next.js core-web-vitals)
 
 ## Architecture
 
-The homepage is a single semantic route with eight story panels: hero, approach, three project panels, skills, certifications, and contact/footer.
+The homepage at `/` contains the hero, work index, skills, certifications, and contact panels.
+
+### After Hours
+
+Visit `/room` to explore the 3D studio. The React controls in `app/room/` use the same `data/` exports as the homepage. The room loads its Three.js engine from `lib/room/` on demand. Its mesh and window and monitor artwork live in `public/room/`. Project previews load from the project image paths as you browse. A canvas renderer handles browsers without WebGL 2.
+
+Select the monitor or **Menu** to open the desktop. Inside Projects, the arrow keys switch projects and Escape closes details, returns to the desktop, then returns to the room. Music is enabled by default and starts on the first interaction if the browser blocks autoplay. The music button stays available in every view. The room supports reduced motion.
+
+### Homepage
 
 On screens at least 1024px wide, `HorizontalStory` measures the track and maps normal document scroll to horizontal panel movement inside a sticky viewport. Lenis smooths the document scroll with `autoRaf: false` and a manually driven frame loop. Screens below the breakpoint, reduced-motion users, and any stage that cannot initialize receive normal vertical document flow.
 
@@ -37,7 +45,8 @@ Meaningful content is rendered in the DOM before the stage initializes, so the p
 ```text
 app/
 ├── layout.tsx        # Root layout, fonts, metadata
-├── page.tsx          # Single route and story composition
+├── page.tsx          # Homepage story composition
+├── room/             # After Hours route, controls, and dialogs
 └── globals.css       # Light tokens, surfaces, stage/fallback styles
 
 components/
